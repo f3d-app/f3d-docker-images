@@ -221,6 +221,7 @@ jobs:
       shell: bash
       run: |
         versions=$(cat ./versions.json)
+        echo $versions
         vtk_ver=${{ steps.vtk_ver.outputs.extract }}
         docker_timestamp=${{ steps.docker_timestamp.outputs.extract }}
         vtk_ver_over=${{ github.event.inputs.vtk_version_override }}

@@ -32,8 +32,12 @@ ENV CMAKE_TOOLCHAIN_FILE=/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscr
 ENV PATH=/emsdk/upstream/bin:/emsdk/upstream/emscripten:$PATH
 ENV CXXFLAGS=-fwasm-exceptions
 
-# Copy F3D version.json
+# Recover F3D versions.json
 ADD https://raw.githubusercontent.com/f3d-app/f3d/refs/heads/master/.github/workflows/versions.json /versions.json
+
+# Recover build-arg versions.json if any
+ARG VERSIONS
+RUN VERSIONS=${VERSIONS:-$(cat /versions.json)} && echo $VERSIONS > /versions.json
 
 ######################################
 # Zlib

@@ -40,8 +40,12 @@ RUN mv android-ndk-$ANDROID_NDK /ndk
 # Copy toolchain
 COPY android-toolchain.cmake /
 
-# Copy F3D version.json
+# Recover F3D versions.json
 ADD https://raw.githubusercontent.com/f3d-app/f3d/refs/heads/master/.github/workflows/versions.json /versions.json
+
+# Recover build-arg versions.json if any
+ARG VERSIONS
+RUN VERSIONS=${VERSIONS:-$(cat /versions.json)} && echo $VERSIONS > /versions.json
 
 ######################################
 # openjph

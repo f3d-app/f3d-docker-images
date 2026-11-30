@@ -136,12 +136,15 @@ jobs:
         special_name: vtk_commit_sha
 
     - name: Check VTK version override
+      working-directory: ${{github.workspace}}
       shell: bash
       run: |
+        versions=$(cat ./versions.json)
         vtk_ver=${{ steps.vtk_ver.outputs.extract }}
         vtk_ver_over=${{ github.event.inputs.vtk_version_override }}
         [ -z $vtk_ver_over ] || vtk_ver=$vtk_ver_over
         echo "F3D_VTK_VERSION=$vtk_ver" >> $GITHUB_ENV
+        echo "F3D_VERSIONS=$versions" >> $GITHUB_ENV
 
     - name: Build dependency
       uses: docker/build-push-action@v7
@@ -156,6 +159,7 @@ jobs:
         build-args: |
           CMAKE_BUILD_PARALLEL_LEVEL=4
           VTK_VERSION=${{ env.F3D_VTK_VERSION }}
+          VERSIONS=${{ env.F3D_VERSIONS }}
 
     - name: Upload build cache
       uses: actions/upload-artifact@v7
@@ -212,9 +216,11 @@ jobs:
         special_name: vtk_commit_sha
 
     - name: Check VTK version override
+      working-directory: ${{github.workspace}}
       id: vtk_version_override
       shell: bash
       run: |
+        versions=$(cat ./versions.json)
         vtk_ver=${{ steps.vtk_ver.outputs.extract }}
         docker_timestamp=${{ steps.docker_timestamp.outputs.extract }}
         vtk_ver_over=${{ github.event.inputs.vtk_version_override }}
@@ -225,6 +231,7 @@ jobs:
         echo "F3D_VTK_VERSION=$vtk_ver" >> $GITHUB_ENV
         echo "F3D_DOCKER_TIMESTAMP=$docker_timestamp" >> $GITHUB_ENV
         echo "F3D_DOCKER_TAG=$docker_tag" >> $GITHUB_ENV
+        echo "F3D_VERSIONS=$versions" >> $GITHUB_ENV
 
     - name: Build and push
       uses: docker/build-push-action@v7
@@ -259,6 +266,7 @@ jobs:
         build-args: |
           CMAKE_BUILD_PARALLEL_LEVEL=4
           VTK_VERSION=${{ env.F3D_VTK_VERSION }}
+          VERSIONS=${{ env.F3D_VERSIONS }}
 
   build_f3d-android:
     needs: changes
